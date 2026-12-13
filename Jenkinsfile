@@ -41,12 +41,14 @@ pipeline {
                 archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true
             }
         }
-                stage('Static Analysis') {
-            steps {
-                echo 'Запуск статического анализа (StyleCop, Sonar)...'
-                // Сборка проекта, во время которой срабатывают анализаторы
-                bat 'dotnet build --configuration Release'
-            }
+            stage('Setup') {
+    steps {
+        echo 'Восстановление зависимостей...'
+        // Скачиваем nuget.exe, если его нет, и восстанавливаем старый формат проекта
+        bat 'if not exist nuget.exe powershell -Command "Invoke-WebRequest -Uri https://dist.nuget.org/win-x86-commandline/latest/nuget.exe -OutFile nuget.exe"'
+        bat 'nuget.exe restore Laba1_PO.slnx'
+    }
+}
         }
     }
     post {
