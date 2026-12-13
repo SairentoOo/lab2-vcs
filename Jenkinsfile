@@ -41,6 +41,13 @@ pipeline {
                 archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true
             }
         }
+                stage('Static Analysis') {
+            steps {
+                echo 'Запуск статического анализа (StyleCop, Sonar)...'
+                // Сборка проекта, во время которой срабатывают анализаторы
+                bat 'dotnet build --configuration Release'
+            }
+        }
     }
     post {
         always {
