@@ -44,7 +44,7 @@ pipeline {
         stage('Smoke Test') {
             steps {
                 echo 'Smoke Test: проверка /health...'
-                bat 'curl.exe -f http://localhost:8080/health || exit 1'
+                bat 'curl.exe -f http://localhost:8081/health || exit 1'
             }
         }
 
