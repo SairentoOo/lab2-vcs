@@ -56,24 +56,18 @@ pipeline {
         }
 
         stage('Verify up') {
-    steps {
-        script {
-            def resp = bat(
-                script: 'curl.exe -s -G "http://localhost:9090/api/v1/query" --data-urlencode "query=up{job=node}"',
-                returnStdout: true
-            ).trim()
-            // убираем эхо-префикс cmd, если есть
-            def jsonStart = resp.indexOf('{')
-            if (jsonStart > 0) { resp = resp.substring(jsonStart) }
-            def json = new groovy.json.JsonSlurper().parseText(resp)
-            def value = json.data.result[0].value[1]
-            echo "up{job=node} = ${value}"
-            if (value != "1") {
-                error("Target node is DOWN — pipeline failed")
+            steps {
+                powershell '''
+                    $resp = Invoke-RestMethod -Uri 'http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22node%22%7D'
+                    $value = $resp.data.result[0].value[1]
+                    Write-Host "up{job=node} = $value"
+                    if ($value -ne '1') {
+                        Write-Error "Target node is DOWN - pipeline failed"
+                        exit 1
+                    }
+                '''
             }
         }
-    }
-}
     }
 
     post {
