@@ -56,21 +56,21 @@ pipeline {
         }
 
         stage('Verify up') {
-            steps {
-                script {
-                    def resp = bat(
-                        script: 'curl.exe -s "http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22node%22%7D"',
-                        returnStdout: true
-                    ).trim()
-                    def json = readJSON text: resp
-                    def value = json.data.result[0].value[1]
-                    echo "up{job=node} = ${value}"
-                    if (value != "1") {
-                        error("Target node is DOWN — pipeline failed")
-                    }
-                }
+    steps {
+        script {
+            def resp = bat(
+                script: 'curl.exe -s "http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22node%22%7D"',
+                returnStdout: true
+            ).trim()
+            def json = new groovy.json.JsonSlurper().parseText(resp)
+            def value = json.data.result[0].value[1]
+            echo "up{job=node} = ${value}"
+            if (value != "1") {
+                error("Target node is DOWN — pipeline failed")
             }
         }
+    }
+}
     }
 
     post {
