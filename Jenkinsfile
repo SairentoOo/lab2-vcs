@@ -59,9 +59,12 @@ pipeline {
     steps {
         script {
             def resp = bat(
-                script: 'curl.exe -s "http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22node%22%7D"',
+                script: 'curl.exe -s -G "http://localhost:9090/api/v1/query" --data-urlencode "query=up{job=\\"node\\"}"',
                 returnStdout: true
             ).trim()
+            // убираем возможные строки cmd-префикса
+            def jsonStart = resp.indexOf('{')
+            if (jsonStart > 0) { resp = resp.substring(jsonStart) }
             def json = new groovy.json.JsonSlurper().parseText(resp)
             def value = json.data.result[0].value[1]
             echo "up{job=node} = ${value}"
