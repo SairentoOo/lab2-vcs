@@ -38,6 +38,39 @@ pipeline {
                 archiveArtifacts artifacts: 'artifacts/**', allowEmptyArchive: true
             }
         }
+
+        // ===== ЧАСТЬ 7: ИНТЕГРАЦИЯ МОНИТОРИНГА В CI/CD =====
+
+        stage('Smoke Test') {
+            steps {
+                echo 'Smoke Test: проверка /health...'
+                bat 'curl.exe -f http://localhost:8080/health || exit 1'
+            }
+        }
+
+        stage('Check Metrics') {
+            steps {
+                echo 'Проверка метрик Prometheus...'
+                bat 'curl.exe -f "http://localhost:9090/api/v1/query?query=up" || exit 1'
+            }
+        }
+
+        stage('Verify up') {
+            steps {
+                script {
+                    def resp = bat(
+                        script: 'curl.exe -s "http://localhost:9090/api/v1/query?query=up%7Bjob%3D%22node%22%7D"',
+                        returnStdout: true
+                    ).trim()
+                    def json = readJSON text: resp
+                    def value = json.data.result[0].value[1]
+                    echo "up{job=node} = ${value}"
+                    if (value != "1") {
+                        error("Target node is DOWN — pipeline failed")
+                    }
+                }
+            }
+        }
     }
 
     post {
